@@ -1,0 +1,62 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Users can only access their own user document
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+      
+      // User's content subcollection
+      match /content/{contentId} {
+        allow read, write, create, delete: if request.auth != null && request.auth.uid == userId;
+      }
+      
+      // User's analytics subcollection
+      match /analytics/{analyticsId} {
+        allow read, write, create, delete: if request.auth != null && request.auth.uid == userId;
+      }
+      
+      // User's settings subcollection
+      match /settings/{settingId} {
+        allow read, write, create, delete: if request.auth != null && request.auth.uid == userId;
+      }
+      
+      // User's AI analysis subcollection
+      match /aiAnalysis/{analysisId} {
+        allow read, write, create, delete: if request.auth != null && request.auth.uid == userId;
+      }
+    }
+    
+    // Global content documents (if needed) - users can only access their own content
+    match /content/{contentId} {
+      allow read, write: if request.auth != null && request.auth.uid == resource.data.userId;
+      allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
+    }
+    
+    // Global analytics/insights - users can only access their own analytics
+    match /analytics/{analyticsId} {
+      allow read, write: if request.auth != null && request.auth.uid == resource.data.userId;
+      allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
+    }
+    
+    // User settings - users can only access their own settings
+    match /userSettings/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // Subscription data - users can only access their own subscription
+    match /subscriptions/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // AI analysis results - users can only access their own results
+    match /aiAnalysis/{analysisId} {
+      allow read, write: if request.auth != null && request.auth.uid == resource.data.userId;
+      allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
+    }
+    
+    // Allow read access to public data (if any)
+    match /public/{document=**} {
+      allow read: if true;
+    }
+  }
+}
